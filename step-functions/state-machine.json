@@ -1,0 +1,76 @@
+{
+  "Comment": "ODCR管理 - 支持新建和增加容量，内置拆分购买",
+  "StartAt": "CheckInputType",
+  "States": {
+    "CheckInputType": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "And": [
+            {
+              "Variable": "$.create_new_odcr",
+              "IsPresent": true
+            },
+            {
+              "Variable": "$.create_new_odcr",
+              "BooleanEquals": true
+            }
+          ],
+          "Next": "CreateNewODCR"
+        }
+      ],
+      "Default": "IncreaseExistingODCR"
+    },
+    "CreateNewODCR": {
+      "Type": "Task",
+      "Resource": "arn:aws:lambda:REGION:ACCOUNT:function:create-odcr-lambda",
+      "Next": "CheckCreateResult"
+    },
+    "CheckCreateResult": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.completed",
+          "BooleanEquals": true,
+          "Next": "CreateComplete"
+        }
+      ],
+      "Default": "WaitAndRetryCreate"
+    },
+    "CreateComplete": {
+      "Type": "Pass",
+      "End": true
+    },
+    "WaitAndRetryCreate": {
+      "Type": "Wait",
+      "Seconds": 30,
+      "Next": "CreateNewODCR"
+    },
+    "IncreaseExistingODCR": {
+      "Type": "Task",
+      "Resource": "arn:aws:lambda:REGION:ACCOUNT:function:odcr-manager-lambda",
+      "Next": "CheckIncreaseResult"
+    },
+    "CheckIncreaseResult": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.completed",
+          "BooleanEquals": true,
+          "Next": "IncreaseComplete"
+        }
+      ],
+      "Default": "WaitAndRetryIncrease"
+    },
+    "IncreaseComplete": {
+      "Type": "Pass",
+      "End": true
+    },
+    "WaitAndRetryIncrease": {
+      "Type": "Wait",
+      "Seconds": 30,
+      "Next": "IncreaseExistingODCR"
+    }
+  },
+  "TimeoutSeconds": 3600
+}
