@@ -3,7 +3,7 @@
 Amazon EC2 On-Demand Capacity Reservation (ODCR) AWS托管自动化管理系统，基于Step Functions和Lambda，支持智能拆分购买。
 
 ## 🔗 相关项目
-- **本地工具版本**: [ODCR-Local-Tool](https://github.com/lcwang/ODCR-Local-Tool) - 轻量级Python脚本，支持实时进度显示
+- **本地工具版本**: https://github.com/lcwang/AWS-ODCR-Auto-Reserve-Local-Script - 轻量级Python脚本，支持实时进度显示
 
 ## 🏗 架构
 
